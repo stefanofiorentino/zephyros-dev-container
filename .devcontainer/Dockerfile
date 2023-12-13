@@ -27,11 +27,30 @@ RUN wget https://apt.kitware.com/kitware-archive.sh \
     && sudo bash kitware-archive.sh
 
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends git cmake ninja-build gperf \
-  ccache dfu-util device-tree-compiler wget \
-  python3-dev python3-pip python3-setuptools python3-tk python3-wheel xz-utils file \
-  make gcc gcc-multilib g++-multilib libsdl2-dev libmagic1 \
-  && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ccache \
+    cmake \
+    device-tree-compiler \
+    dfu-util \
+    file \
+    g++-multilib \
+    gcc \
+    gcc-multilib \
+    git \
+    gperf \
+    libmagic1 \
+    libsdl2-dev \
+    make \
+    ninja-build \
+    python3-dev \
+    python3-pip \
+    python3-setuptools \
+    python3-tk \
+    python3-wheel \
+    udev \
+    wget \
+    xz-utils \
+    && rm -rf /var/lib/apt/lists/*
 
 USER $USERNAME
 RUN pip3 install --user -U west \
@@ -56,3 +75,18 @@ RUN ./setup.sh -t all -c
 
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
 RUN west build -p always -b ubx_evkninab4_nrf52833 samples/basic/blinky
+
+WORKDIR /tmp
+RUN wget https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/desktop-software/nrf-command-line-tools/sw/versions-10-x-x/10-23-2/nrf-command-line-tools_10.23.2_amd64.deb \
+    && dpkg -i nrf-command-line-tools_10.23.2_amd64.deb \
+    && dpkg --unpack /opt/nrf-command-line-tools/share/JLink_Linux_V788j_x86_64.deb \
+    && rm -rf /var/lib/dpkg/info/jlink.postinst \
+    && dpkg --configure jlink || exit 0
+
+USER root
+RUN apt-get update \
+    && apt install -yf \
+    && rm -rf /var/lib/apt/lists/*
+
+USER $USERNAME
+WORKDIR /home/$USERNAME/zephyrproject/zephyr
