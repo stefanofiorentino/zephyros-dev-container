@@ -94,3 +94,5 @@ RUN apt-get update \
 
 USER $USERNAME
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
+
+ENV SHELL=bash
