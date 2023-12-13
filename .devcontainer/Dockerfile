@@ -30,6 +30,7 @@ RUN wget https://apt.kitware.com/kitware-archive.sh \
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash-completion \
     ccache \
     cmake \
     device-tree-compiler \
