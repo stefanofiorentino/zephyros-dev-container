@@ -6,6 +6,8 @@ USER root
 ARG USERNAME=dev
 ARG USER_UID=1001
 ARG USER_GID=$USER_UID
+ARG ZEPHYR_SDK_VERSION=0.16.4
+ARG NRF_CLI_VERSION=10.23.2
 
 RUN apt-get update && apt-get install -y \
     wget \
@@ -66,19 +68,19 @@ RUN west update \
 RUN pip3 install --user -r /home/$USERNAME/zephyrproject/zephyr/scripts/requirements.txt
 
 WORKDIR /home/$USERNAME
-RUN wget https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.16.4/zephyr-sdk-0.16.4_linux-x86_64.tar.xz \
-    && wget -O - https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.16.4/sha256.sum | shasum --check --ignore-missing \
-    && tar xvf zephyr-sdk-0.16.4_linux-x86_64.tar.xz
+RUN wget https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$ZEPHYR_SDK_VERSION/zephyr-sdk-$ZEPHYR_SDK_VERSION_linux-x86_64.tar.xz \
+    && wget -O - https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$ZEPHYR_SDK_VERSION/sha256.sum | shasum --check --ignore-missing \
+    && tar xvf zephyr-sdk-$ZEPHYR_SDK_VERSION_linux-x86_64.tar.xz
 
-WORKDIR /home/$USERNAME/zephyr-sdk-0.16.4
+WORKDIR /home/$USERNAME/zephyr-sdk-$ZEPHYR_SDK_VERSION
 RUN ./setup.sh -t all -c
 
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
 RUN west build -p always -b ubx_evkninab4_nrf52833 samples/basic/blinky
 
 WORKDIR /tmp
-RUN wget https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/desktop-software/nrf-command-line-tools/sw/versions-10-x-x/10-23-2/nrf-command-line-tools_10.23.2_amd64.deb \
-    && dpkg -i nrf-command-line-tools_10.23.2_amd64.deb \
+RUN wget https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/desktop-software/nrf-command-line-tools/sw/versions-10-x-x/10-23-2/nrf-command-line-tools_$NRF_CLI_VERSION_amd64.deb \
+    && dpkg -i nrf-command-line-tools_$NRF_CLI_VERSION_amd64.deb \
     && dpkg --unpack /opt/nrf-command-line-tools/share/JLink_Linux_V788j_x86_64.deb \
     && rm -rf /var/lib/dpkg/info/jlink.postinst \
     && dpkg --configure jlink || exit 0
