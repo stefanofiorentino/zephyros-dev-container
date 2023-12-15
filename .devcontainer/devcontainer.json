@@ -5,7 +5,9 @@
         "args": {
             "USER_UID": "1000",
             "ZEPHYR_SDK_VERSION": "0.16.4",
-            "NRF_CLI_VERSION": "10.23.2"
+            "NRF_CLI_VERSION": "10.23.2",
+            "SAMPLE_FOLDER_TO_BUILD": "samples/basic/blinky",
+            "CLANGD_VERSION": "17.0.3"
         }
     },
     "mounts": [
@@ -18,7 +20,19 @@
                 "llvm-vs-code-extensions.vscode-clangd",
                 "twxs.cmake",
                 "ms-vscode.cmake-tools"
-            ]
+            ],
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "terminal.integrated.profiles.linux": {
+                    "bash": {
+                        "path": "/bin/bash",
+                        "args": ["-l"]
+                    }
+                },
+                "cmake.configureArgs": [
+                    "-DBOARD=ubx_evkninab4_nrf52833"
+                ]
+            }
         }
     }
 }

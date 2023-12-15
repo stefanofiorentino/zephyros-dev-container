@@ -8,6 +8,8 @@ ARG USER_UID=1001
 ARG USER_GID=$USER_UID
 ARG ZEPHYR_SDK_VERSION=0.16.4
 ARG NRF_CLI_VERSION=10.23.2
+ARG SAMPLE_FOLDER_TO_BUILD=samples/basic/blinky
+ARG CLANGD_VERSION=17.0.3
 
 RUN apt-get update && apt-get install -y \
     wget \
@@ -52,8 +54,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-tk \
     python3-wheel \
     udev \
+    unzip \
     wget \
     xz-utils \
+    zip \
     && rm -rf /var/lib/apt/lists/*
 
 USER $USERNAME
@@ -78,7 +82,7 @@ WORKDIR /home/$USERNAME/zephyr-sdk-${ZEPHYR_SDK_VERSION}
 RUN ./setup.sh -t all -c
 
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
-RUN west build -p always -b ubx_evkninab4_nrf52833 samples/basic/blinky
+RUN west build -p always -b ubx_evkninab4_nrf52833 ${SAMPLE_FOLDER_TO_BUILD}
 
 WORKDIR /tmp
 RUN wget https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/desktop-software/nrf-command-line-tools/sw/versions-10-x-x/10-23-2/nrf-command-line-tools_${NRF_CLI_VERSION}_amd64.deb \
@@ -91,6 +95,11 @@ USER root
 RUN apt-get update \
     && apt install -yf \
     && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /tmp
+RUN wget https://github.com/clangd/clangd/releases/download/${CLANGD_VERSION}/clangd-linux-${CLANGD_VERSION}.zip \
+    && unzip clangd-linux-${CLANGD_VERSION}.zip \
+    && mv clangd_${CLANGD_VERSION}/bin/clangd /usr/bin/
 
 USER $USERNAME
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
