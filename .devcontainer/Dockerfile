@@ -10,6 +10,7 @@ ARG ZEPHYR_SDK_VERSION=0.16.4
 ARG NRF_CLI_VERSION=10.23.2
 ARG SAMPLE_FOLDER_TO_BUILD=samples/basic/blinky
 ARG CLANGD_VERSION=17.0.3
+ARG CROSS_COMPILER_PATH=arm-zephyr-eabi
 
 RUN apt-get update && apt-get install -y \
     wget \
@@ -105,3 +106,4 @@ USER $USERNAME
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
 
 ENV SHELL=bash
+ENV PATH=${PATH}:/home/dev/zephyr-sdk-0.16.4/${CROSS_COMPILER_PATH}/bin
