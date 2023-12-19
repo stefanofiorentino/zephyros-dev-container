@@ -85,6 +85,7 @@ RUN ./setup.sh -t all -c
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
 RUN west build -p always -b ubx_evkninab4_nrf52833 ${SAMPLE_FOLDER_TO_BUILD}
 
+USER root
 WORKDIR /tmp
 RUN wget https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-downloads/desktop-software/nrf-command-line-tools/sw/versions-10-x-x/10-23-2/nrf-command-line-tools_${NRF_CLI_VERSION}_amd64.deb \
     && dpkg -i nrf-command-line-tools_${NRF_CLI_VERSION}_amd64.deb \
@@ -92,7 +93,6 @@ RUN wget https://nsscprodmedia.blob.core.windows.net/prod/software-and-other-dow
     && rm -rf /var/lib/dpkg/info/jlink.postinst \
     && dpkg --configure jlink || exit 0
 
-USER root
 RUN apt-get update \
     && apt install -yf \
     && rm -rf /var/lib/apt/lists/*
@@ -106,4 +106,5 @@ USER $USERNAME
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
 
 ENV SHELL=bash
-ENV PATH=${PATH}:/home/dev/zephyr-sdk-0.16.4/${CROSS_COMPILER_PATH}/bin
+ENV PATH=/home/dev/zephyr-sdk-0.16.4/${CROSS_COMPILER_PATH}/bin:${PATH}
+ENV LD_LIBRARY_PATH=/opt/SEGGER/JLink:${LD_LIBRARY_PATH}
