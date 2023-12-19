@@ -15,6 +15,7 @@
         "type=bind,source=/home/${localEnv:USER}/.ssh,target=/home/dev/.ssh,readonly",
         "type=bind,source=/home/${localEnv:USER}/.gitconfig,target=/home/dev/.gitconfig,readonly"
     ],
+    "runArgs": ["-v", "/dev:/dev"],
     "customizations": {
         "vscode": {
             "extensions": [
