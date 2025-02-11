@@ -1,4 +1,4 @@
-FROM ubuntu:latest
+FROM ubuntu:22.04
 
 ## Setup a user with sudo support
 USER root
@@ -6,7 +6,7 @@ USER root
 ARG USERNAME=dev
 ARG USER_UID=1001
 ARG USER_GID=$USER_UID
-ARG ZEPHYR_SDK_VERSION=0.16.4
+ARG ZEPHYR_SDK_VERSION=0.16.8
 ARG NRF_CLI_VERSION=10.23.2
 ARG SAMPLE_FOLDER_TO_BUILD=samples/basic/blinky
 ARG CLANGD_VERSION=17.0.3
@@ -34,11 +34,14 @@ RUN wget https://apt.kitware.com/kitware-archive.sh \
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     bash-completion \
+    bison \
+    bzip2 \
     ccache \
     cmake \
     device-tree-compiler \
     dfu-util \
     file \
+    flex \
     g++-multilib \
     gcc \
     gcc-multilib \
@@ -83,7 +86,7 @@ WORKDIR /home/$USERNAME/zephyr-sdk-${ZEPHYR_SDK_VERSION}
 RUN ./setup.sh -t all -c
 
 WORKDIR /home/$USERNAME/zephyrproject/zephyr
-RUN west build -p always -b ubx_evkninab4_nrf52833 ${SAMPLE_FOLDER_TO_BUILD}
+RUN west build -p always -b qemu_x86 ${SAMPLE_FOLDER_TO_BUILD}
 
 USER root
 WORKDIR /tmp
@@ -108,3 +111,11 @@ WORKDIR /home/$USERNAME/zephyrproject/zephyr
 ENV SHELL=bash
 ENV PATH=/home/dev/zephyr-sdk-0.16.4/${CROSS_COMPILER_PATH}/bin:${PATH}
 ENV LD_LIBRARY_PATH=/opt/SEGGER/JLink:${LD_LIBRARY_PATH}
+
+
+# RUN wget https://download.qemu.org/qemu-9.0.0-rc2.tar.xz
+# tar xvJf qemu-9.0.0-rc2.tar.xz
+# cd qemu-9.0.0-rc2
+# ./configure
+# make
+# RUN west build -t run

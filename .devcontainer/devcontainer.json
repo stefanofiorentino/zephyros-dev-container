@@ -4,9 +4,9 @@
         "dockerfile": "Dockerfile",
         "args": {
             "USER_UID": "1000",
-            "ZEPHYR_SDK_VERSION": "0.16.4",
+            "ZEPHYR_SDK_VERSION": "0.16.5-1",
             "NRF_CLI_VERSION": "10.23.2",
-            "SAMPLE_FOLDER_TO_BUILD": "samples/basic/blinky",
+            "SAMPLE_FOLDER_TO_BUILD": "samples/net/sockets/echo_server",
             "CLANGD_VERSION": "17.0.3",
             "CROSS_COMPILER_PATH": "arm-zephyr-eabi"
         }
@@ -15,7 +15,7 @@
         "type=bind,source=/home/${localEnv:USER}/.ssh,target=/home/dev/.ssh,readonly",
         "type=bind,source=/home/${localEnv:USER}/.gitconfig,target=/home/dev/.gitconfig,readonly"
     ],
-    "runArgs": ["-v", "/dev:/dev"],
+    "runArgs": ["-v", "/dev:/dev", "--privileged"],
     "customizations": {
         "vscode": {
             "extensions": [
@@ -34,7 +34,7 @@
                     }
                 },
                 "cmake.configureArgs": [
-                    "-DBOARD=ubx_evkninab4_nrf52833"
+                    "-DBOARD=stm32f411e_disco"
                 ]
             }
         }
