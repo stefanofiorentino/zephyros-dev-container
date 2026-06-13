@@ -1,0 +1,20 @@
+mach create "nrf52"
+machine LoadPlatformDescription @platforms/boards/nrf52840dk_nrf52840.repl
+sysbus LoadELF @/Users/stefano.fiorentino/devel/zephyros-dev-container/nrf52840dk_nrf52840.elf
+
+mach create "stm32"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery.repl  # closest F4 disco match
+sysbus LoadELF @/Users/stefano.fiorentino/devel/zephyros-dev-container/stm32f411e_disco.elf
+
+emulation CreateUARTHub "uartHub"
+
+mach set "nrf52"
+connector Connect sysbus.uart1 uartHub
+showAnalyzer sysbus.uart1
+
+mach set "stm32"
+connector Connect sysbus.usart1 uartHub
+showAnalyzer sysbus.usart1
+
+mach set "nrf52"
+start

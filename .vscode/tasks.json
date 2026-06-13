@@ -1,0 +1,55 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Renode: nrf52840dk",
+            "type": "shell",
+            "command": "renode --disable-file-logging ${workspaceFolder}/rescs/nrf52840dk_nrf52840.resc",
+            "problemMatcher": [],
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "new",
+                "focus": false
+            },
+            "detail": "Starts Renode with nrf52840dk and GDB server on port 3333"
+        },
+        {
+            "label": "Renode: stm32f411e_disco",
+            "type": "shell",
+            "command": "renode --disable-file-logging ${workspaceFolder}/rescs/stm32f411e_disco.resc",
+            "problemMatcher": [],
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "new",
+                "focus": false
+            },
+            "detail": "Starts Renode with stm32f411e_disco and GDB server on port 3333"
+        },
+        {
+            "label": "Renode: nrf52840dk (terminal)",
+            "type": "shell",
+            "command": "renode ${workspaceFolder}/rescs/nrf52840dk_nrf52840.resc",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "new",
+                "focus": true
+            },
+            "detail": "Starts Renode interactively with nrf52840dk"
+        },
+        {
+            "label": "Renode: stm32f411e_disco (terminal)",
+            "type": "shell",
+            "command": "renode ${workspaceFolder}/rescs/stm32f411e_disco.resc",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "new",
+                "focus": true
+            },
+            "detail": "Starts Renode interactively with stm32f411e_disco"
+        }
+    ]
+}

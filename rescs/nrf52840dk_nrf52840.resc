@@ -1,0 +1,19 @@
+$name?="nrf52840dk_nrf52840"
+$bin?=@../nrf52840dk_nrf52840.elf
+$repl?=@platforms/boards/nrf52840dk_nrf52840.repl
+$asciinema?=@platforms/boards/nrf52840dk_nrf52840.asciinema
+$profile?=@platforms/boards/nrf52840dk_nrf52840.profile
+
+logFile @platforms/boards/$name.log True
+
+using sysbus
+mach create $name
+machine LoadPlatformDescription $repl
+
+sysbus LoadELF $bin
+
+logLevel -1 sysbus.gpio0.led0
+
+emulator StartGdbServer 3333
+
+start
