@@ -1,3 +1,9 @@
+# NOTE: For faster builds, use the split Dockerfile approach:
+# - Dockerfile-base: Build once with ./build-base.sh
+# - Dockerfile-dev: Use this as the devcontainer dockerfile
+# See .devcontainer/README.md for details.
+#
+# This Dockerfile is kept for reference and single-file builds.
 FROM ubuntu:24.04
 
 ARG USERNAME=dev
@@ -7,7 +13,7 @@ ARG ZEPHYR_SDK_VERSION=0.16.8
 ARG NRF_CLI_VERSION=10.23.2
 ARG CLANGD_VERSION=17.0.3
 ARG CROSS_COMPILER_PATH=arm-zephyr-eabi
-ARG RENODE_VERSION=1.14.3
+ARG RENODE_VERSION=1.16.1
 
 # Install basic tools and create user
 RUN apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
@@ -63,13 +69,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglade2-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Renode
+# Install Renode (uses mounted cache at /home/dev/.cache/renode)
+# Note: Renode only provides amd64 builds. On arm64, this will be skipped.
 WORKDIR /tmp
-RUN wget https://github.com/renode/renode/releases/download/v${RENODE_VERSION}/renode-${RENODE_VERSION}_linux.deb \
-    && dpkg -i renode-${RENODE_VERSION}_linux.deb \
-    && mv /opt/renode /usr/local/renode \
-    && rm renode-${RENODE_VERSION}_linux.deb \
-    && ln -s /usr/local/renode/bin/renode /usr/local/bin/renode
+RUN mkdir -p /home/$USERNAME/.cache/renode \
+    && ARCH=$(dpkg --print-architecture) \
+    && if [ "$ARCH" = "amd64" ]; then \
+           RENODE_ARCH="amd64"; \
+           if [ -f /home/$USERNAME/.cache/renode/renode_${RENODE_VERSION}_${RENODE_ARCH}.deb ]; then \
+               cp /home/$USERNAME/.cache/renode/renode_${RENODE_VERSION}_${RENODE_ARCH}.deb .; \
+           else \
+               wget https://github.com/renode/renode/releases/download/v${RENODE_VERSION}/renode_${RENODE_VERSION}_${RENODE_ARCH}.deb; \
+           fi \
+           && dpkg -i renode_${RENODE_VERSION}_${RENODE_ARCH}.deb \
+           && mv /opt/renode /usr/local/renode \
+           && rm renode_${RENODE_VERSION}_${RENODE_ARCH}.deb \
+           && ln -s /usr/local/renode/bin/renode /usr/local/bin/renode; \
+       else \
+           echo "Skipping Renode: $ARCH architecture not supported (amd64 only)"; \
+       fi
 
 # Install clangd (uses mounted cache at /home/dev/.cache/clangd)
 WORKDIR /tmp
@@ -107,6 +125,6 @@ USER $USERNAME
 ENV SHELL=bash
 ENV ZEPHYR_SDK_INSTALL_DIR=/home/$USERNAME/zephyr-sdk/zephyr-sdk-${ZEPHYR_SDK_VERSION}
 ENV PATH=/home/$USERNAME/zephyr-sdk/zephyr-sdk-${ZEPHYR_SDK_VERSION}/${CROSS_COMPILER_PATH}/bin:${PATH}
-RUN echo 'export ZEPHYR_PROJECT=/home/$USERNAME/zephyrproject' >> /home/$USERNAME/.bashrc \
-    && echo 'export ZEPHYR_SDK_INSTALL_DIR=/home/$USERNAME/zephyr-sdk/zephyr-sdk-'"$ZEPHYR_SDK_VERSION"' >> /home/$USERNAME/.bashrc \
-    && echo 'cd $ZEPHYR_PROJECT/zephyr' >> /home/$USERNAME/.bashrc
+RUN echo "export ZEPHYR_PROJECT=/home/$USERNAME/zephyrproject" >> /home/$USERNAME/.bashrc \
+    && echo "export ZEPHYR_SDK_INSTALL_DIR=/home/$USERNAME/zephyr-sdk/zephyr-sdk-${ZEPHYR_SDK_VERSION}" >> /home/$USERNAME/.bashrc \
+    && echo "cd \$ZEPHYR_PROJECT/zephyr" >> /home/$USERNAME/.bashrc

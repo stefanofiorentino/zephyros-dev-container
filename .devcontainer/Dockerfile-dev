@@ -1,0 +1,42 @@
+# This Dockerfile extends the base image with project-specific configurations
+# Use local image reference - ensure zephyros-base:latest exists locally
+FROM zephyros-base:latest
+
+ARG USERNAME=dev
+ARG ZEPHYR_SDK_VERSION=0.17.4
+ARG ZEPHYR_VERSION=v4.0.0
+
+# Initialize Zephyr project environment (persistent in image)
+# This avoids running west init/update and pip install on every container start
+WORKDIR /home/$USERNAME/zephyrproject
+
+# Clone Zephyr repository (cached in Docker layer)
+RUN echo "Cloning Zephyr repository..." && \
+    git clone --depth=1 --branch ${ZEPHYR_VERSION} https://github.com/zephyrproject-rtos/zephyr.git /home/$USERNAME/zephyr
+
+# Initialize west (cached in Docker layer)
+RUN echo "Initializing west..." && \
+    west init -l /home/$USERNAME/zephyr
+
+# Update west modules - first try with shallow clones, fall back to full clone if needed
+RUN echo "Updating west modules (this may take several minutes)..." && \
+    west update || { echo "Shallow update failed, trying full update..."; west update --narrow; }
+
+# Export Zephyr modules (cached in Docker layer)
+RUN echo "Exporting Zephyr modules..." && \
+    west zephyr-export
+
+# Create and configure virtual environment (cached in Docker layer)
+RUN echo "Setting up Python virtual environment..." && \
+    python3 -m venv /home/$USERNAME/zephyrproject/venv && \
+    /home/$USERNAME/zephyrproject/venv/bin/pip install --upgrade pip && \
+    /home/$USERNAME/zephyrproject/venv/bin/pip install -r /home/$USERNAME/zephyr/scripts/requirements-base.txt
+
+# Configure Zephyr project environment
+RUN echo "export ZEPHYR_PROJECT=/home/$USERNAME/zephyrproject" >> /home/$USERNAME/.bashrc \
+    && echo "export ZEPHYR_SDK_INSTALL_DIR=/home/$USERNAME/zephyr-sdk/zephyr-sdk-${ZEPHYR_SDK_VERSION}" >> /home/$USERNAME/.bashrc \
+    && echo "source /home/$USERNAME/zephyrproject/venv/bin/activate" >> /home/$USERNAME/.bashrc \
+    && echo "cd \$ZEPHYR_PROJECT" >> /home/$USERNAME/.bashrc
+
+# Set working directory
+WORKDIR /home/$USERNAME/zephyrproject

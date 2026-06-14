@@ -1,14 +1,6 @@
 {
-    "build": {
-        "dockerfile": "Dockerfile",
-        "args": {
-            "USER_UID": "1001",
-            "ZEPHYR_SDK_VERSION": "0.17.4",
-            "NRF_CLI_VERSION": "10.23.2",
-            "CLANGD_VERSION": "17.0.3",
-            "CROSS_COMPILER_PATH": "arm-zephyr-eabi"
-        }
-    },
+    "image": "zephyros-dev:latest",
+    "remoteUser": "dev",
     "customizations": {
         "vscode": {
             "extensions": [
@@ -20,10 +12,8 @@
             ]
         }
     },
-    "postCreateCommand": "sudo chown -R dev:dev /home/dev/zephyrproject && cd /home/dev/zephyrproject && if [ ! -d .west ]; then west init -o=--depth=1; fi && west update -o=--depth=1 && west zephyr-export && python3 -m venv venv && source venv/bin/activate && pip install -r zephyr/scripts/requirements-base.txt",
     "mounts": [
-        "source=${localEnv:HOME}/.cache/zephyr-sdk,target=/home/dev/zephyr-sdk,type=bind,consistency=cached",
-        "source=${localEnv:HOME}/.cache/clangd,target=/home/dev/.cache/clangd,type=bind,consistency=cached",
         "source=${localEnv:HOME}/zephyrproject,target=/home/dev/zephyrproject,type=bind,consistency=cached"
-    ]
+    ],
+    "shutdownAction": "none"
 }
