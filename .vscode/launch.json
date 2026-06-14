@@ -2,34 +2,13 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Renode Debug: nrf52840dk",
+            "name": "Debug application in Renode",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/nrf52840dk_nrf52840.elf",
-            "miDebuggerPath": "arm-zephyr-eabi-gdb",
             "miDebuggerServerAddress": "localhost:3333",
-            "preLaunchTask": "Renode: nrf52840dk",
-            "stopAtEntry": false,
-            "cwd": "${workspaceFolder}",
-            "runCommands": [
-                "target remote localhost:3333",
-                "monitor reset halt"
-            ]
-        },
-        {
-            "name": "Renode Debug: stm32f411e_disco",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "${workspaceFolder}/stm32f411e_disco.elf",
+            "cwd": "${workspaceRoot}",
             "miDebuggerPath": "arm-zephyr-eabi-gdb",
-            "miDebuggerServerAddress": "localhost:3333",
-            "preLaunchTask": "Renode: stm32f411e_disco",
-            "stopAtEntry": false,
-            "cwd": "${workspaceFolder}",
-            "runCommands": [
-                "target remote localhost:3333",
-                "monitor reset halt"
-            ]
+            "program": "/home/dev/zephyrproject/zephyr/build/zephyr/zephyr.elf"
         }
     ]
 }

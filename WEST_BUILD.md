@@ -1,0 +1,1 @@
+west build -b stm32f072b_discovery zephyr/samples/cpp/hello_world

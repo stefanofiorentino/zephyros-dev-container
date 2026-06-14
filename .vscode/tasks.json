@@ -2,54 +2,71 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Renode: nrf52840dk",
-            "type": "shell",
-            "command": "renode --disable-file-logging ${workspaceFolder}/rescs/nrf52840dk_nrf52840.resc",
-            "problemMatcher": [],
-            "isBackground": true,
-            "presentation": {
-                "reveal": "always",
-                "panel": "new",
-                "focus": false
-            },
-            "detail": "Starts Renode with nrf52840dk and GDB server on port 3333"
-        },
-        {
             "label": "Renode: stm32f411e_disco",
             "type": "shell",
-            "command": "renode --disable-file-logging ${workspaceFolder}/rescs/stm32f411e_disco.resc",
+            "command": "renode /workspaces/zephyros-dev-container/rescs/stm32f411e_disco.resc &",
             "problemMatcher": [],
+            "presentation": {
+                "reveal": "never",
+                "panel": "new"
+            },
+            "detail": "Starts Renode in background with stm32f411e_disco",
             "isBackground": true,
-            "presentation": {
-                "reveal": "always",
-                "panel": "new",
-                "focus": false
-            },
-            "detail": "Starts Renode with stm32f411e_disco and GDB server on port 3333"
+            "dependsOn": [],
+            "windows": {
+                "command": "start renode /workspaces/zephyros-dev-container/rescs/stm32f411e_disco.resc"
+            }
         },
         {
-            "label": "Renode: nrf52840dk (terminal)",
+            "label": "Build application",
             "type": "shell",
-            "command": "renode ${workspaceFolder}/rescs/nrf52840dk_nrf52840.resc",
-            "problemMatcher": [],
+            "command": "west",
+            "args": [
+                "build",
+                "--pristine",
+                "--board",
+                "stm32f411e_disco",
+                "zephyr/samples/cpp/hello_world"
+            ],
+            "group": "build",
             "presentation": {
                 "reveal": "always",
-                "panel": "new",
-                "focus": true
-            },
-            "detail": "Starts Renode interactively with nrf52840dk"
+                "panel": "dedicated"
+            }
         },
         {
-            "label": "Renode: stm32f411e_disco (terminal)",
+            "label": "Run Renode",
             "type": "shell",
-            "command": "renode ${workspaceFolder}/rescs/stm32f411e_disco.resc",
-            "problemMatcher": [],
+            "command": "renode",
+            "args": [
+                "/workspaces/zephyros-dev-container/rescs/stm32f411e_disco.resc"
+            ],
+            "dependsOn": [
+                "Build application"
+            ],
+            "isBackground": true,
+            "problemMatcher": {
+                "source": "Renode",
+                "pattern": {
+                    "regexp": ""
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "Renode, version .*",
+                    "endsPattern": ".*GDB server with all CPUs started on port.*"
+                }
+            },
+            "group": "build",
             "presentation": {
                 "reveal": "always",
-                "panel": "new",
-                "focus": true
-            },
-            "detail": "Starts Renode interactively with stm32f411e_disco"
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Close Renode",
+            "command": "echo ${input:terminate}",
+            "type": "shell",
+            "problemMatcher": []
         }
     ]
 }

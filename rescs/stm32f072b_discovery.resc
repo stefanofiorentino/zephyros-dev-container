@@ -1,0 +1,14 @@
+$name?="stm32f072b_discovery"
+$bin?=@../stm32f072b_discovery.elf
+$repl?=@/opt/renode/platforms/boards/stm32f072b_discovery.repl
+$asciinema?=@/opt/renode/platforms/boards/stm32f072b_discovery.asciinema
+$profile?=@/opt/renode/platforms/boards/stm32f072b_discovery.profile
+
+logFile @$name.log True
+
+using sysbus
+mach create $name
+machine LoadPlatformDescription $repl
+sysbus LoadELF $bin
+emulator StartGdbServer 3333
+start

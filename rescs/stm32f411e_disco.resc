@@ -1,24 +1,14 @@
 $name?="stm32f411e_disco"
-$bin?=@../stm32f411e_disco.elf
-$repl?=@platforms/boards/stm32f411e_disco.repl
-$asciinema?=@platforms/boards/stm32f411e_disco.asciinema
-$profile?=@platforms/boards/stm32f411e_disco.profile
+$bin?=@/home/dev/zephyrproject/zephyr/build/zephyr/zephyr.elf
+$repl?=@/workspaces/zephyros-dev-container/repls/stm32f411e_disco.repl
+$profile?=@/workspaces/zephyros-dev-container/repls/stm32f411e_disco.profile
 
-logFile @platforms/boards/$name.log True
+logFile @$name.log True
 
 using sysbus
 mach create $name
 machine LoadPlatformDescription $repl
 
-
-showAnalyzer usart2
-usart2 RecordToAsciinema $asciinema
-
-
 sysbus LoadELF $bin
-
-logLevel -1 sysbus.gpiod.orangeled3
-
-emulator StartGdbServer 3333
-
+machine StartGdbServer 3333
 start
