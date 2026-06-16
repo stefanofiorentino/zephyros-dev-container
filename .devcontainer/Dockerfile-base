@@ -103,11 +103,11 @@ ENV PATH="$PATH:/home/$USERNAME/.local/bin"
 USER $USERNAME
 WORKDIR /home/$USERNAME/zephyr-sdk
 RUN if [ ! -d /home/$USERNAME/zephyr-sdk/zephyr-sdk-${ZEPHYR_SDK_VERSION} ]; then \
-        wget -O zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-x86_64.tar.xz \
-            https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-x86_64.tar.xz \
+        wget -O zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-aarch64.tar.xz \
+            https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-aarch64.tar.xz \
             && wget -O - https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/sha256.sum | shasum --check --ignore-missing \
-            && tar xvf zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-x86_64.tar.xz \
-            && rm zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-x86_64.tar.xz; \
+            && tar xvf zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-aarch64.tar.xz \
+            && rm zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-aarch64.tar.xz; \
     fi
 
 USER $USERNAME
